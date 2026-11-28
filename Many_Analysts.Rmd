@@ -351,7 +351,7 @@ N <- nrow(smarvus_100_scale)
 mean_grade <- mean(smarvus_100_scale$grade_100)
 ```
 
-Below we see the distribution of the standardised grades from our final cleaned dataset, which has `r N` data points. We can see that the majority lie around 65%. Specifically, the standardised grades have a mean of `r round(mean_grade, 2)`, matching the mean of the original grades (by design).
+Below we see the distribution of the standardised grades from our final cleaned dataset, which has `r N` data points. We can see that the majority lie around 65%. Specifically, the standardised grades have a mean of `r round(mean_grade, 2)`, matching the mean of the original grades (by design). Henceforth, when we say "grade" we are refering to "standardised grade" for readability, unless stated otherwise.
 
 ```{r grades_hist}
 
@@ -367,7 +367,7 @@ grades_hist <- ggplot(smarvus_100_scale, aes(x = grade_100)) +
   labs(
     title = "Distribution of Standardised Statistics Module Grades",
     subtitle = "SMARVUS, UK Universities Psychology subset",
-    x = "Standardised Grade",
+    x = "Standardised Grade (%)",
     y = "Density"
   ) +
   theme_minimal()
@@ -421,7 +421,7 @@ The mean STARS score was `r round(mean(smarvus_uk_scored$stars_score, na.rm = TR
 
 ## Relationship Between Statistics Anxiety and Attainment
 
-To investigate the relationship between statistics anxiety and attainment, we looked at the association between participants' total STARS score and their standardised statistics module grades.
+To investigate the relationship between statistics anxiety and attainment, we looked at the association between participants' total STARS score and their statistics module grades.
 
 Below is a scatterplot of total STARS score against statistics module grades. We can see the fitted regression line and 95% confidence interval showing the estimated statistics module grade at each STARS score. 
 ```{r, fig.width=5, fig.height=3}
@@ -433,14 +433,14 @@ stars_attainment <- ggplot(smarvus_uk_scored,
     title = "Relationship Between Statistics Anxiety and Module Grades",
     subtitle = "SMARVUS, UK Universities Psychology subset",
     x = "Total STARS Score (23 - 115)",
-    y = "Standardised Statistics Module Grade"
+    y = "Statistics Module Grade"
   ) +
   theme_minimal()
 
 stars_attainment
 ```
 
-This plot suggests there is a weakly negative relationship between statistics anxiety and standardised statistics module grades. The predicted grade at a STARS score of 28 is around  `r round(predict(lm(grade_100 ~ stars_score, data = smarvus_uk_scored), data.frame(stars_score = 28)))` on the standardised grade scale, while for a STARS score of 115 it is around `r round(predict(lm(grade_100 ~ stars_score, data = smarvus_uk_scored), data.frame(stars_score = 115)))`. 
+This plot suggests there is a weakly negative relationship between statistics anxiety and  statistics module grades. The predicted grade at a STARS score of 28 is around  `r round(predict(lm(grade_100 ~ stars_score, data = smarvus_uk_scored), data.frame(stars_score = 28)))` on the standardised grade scale, while for a STARS score of 115 it is around `r round(predict(lm(grade_100 ~ stars_score, data = smarvus_uk_scored), data.frame(stars_score = 115)))`. 
 
 ```{r}
 grades_cor_result <- cor.test(smarvus_uk_scored$stars_score, 
@@ -565,7 +565,7 @@ make_plot <- function(var) {
     labs(
       title = paste("By", var),
       x = "Total STARS Score (23 - 115)",
-      y = "Standardised Grade",
+      y = "Grade (%)",
       color = NULL
     ) +
     theme_minimal()
@@ -577,7 +577,7 @@ plots <- map(covariates, make_plot)
 
 stars_grid <- wrap_plots(plots, ncol = 2) +
   plot_annotation(
-    title = "Statistics Anxiety vs Standardised Grade, by Covariate",
+    title = "Statistics Anxiety vs Grade, by Covariate",
     subtitle = "SMARVUS, UK Universities Psychology subset"
   )
 
@@ -629,7 +629,7 @@ $$
 \text{Grade}_i = \beta_0 + \beta_1\,\text{STARS}_i + \sum_{j=2}^{7} \gamma_j\,\text{Uni}_{ij} + \delta\,\text{Male}_i + \sum_{k=2}^{3} \theta_k\,\text{Year}_{ik} + \sum_{m=2}^{4} \lambda_m\,\text{MathEdu}_{im} + \varepsilon_i,$$ $$ \varepsilon_i \sim N(0, \sigma^2),
 $$
 
-where $\text{Grade}_i$ is the standardised statistics module grade of student $i$, $\text{STARS}_i$ is their total STARS score, and $\text{Male}_i$ is an indicator equal to 1 if the student is male and 0 if female. $\text{Uni}_{ij}$, $\text{Year}_{ik}$ and $\text{MathEdu}_{im}$ are indicator variables for university, degree year and highest level of prior mathematics education respectively, each with one reference category. The errors $\varepsilon_i$ are assumed to be independent with constant variance $\sigma^2$.
+where $\text{Grade}_i$ is the statistics module grade of student $i$, $\text{STARS}_i$ is their total STARS score, and $\text{Male}_i$ is an indicator equal to 1 if the student is male and 0 if female. $\text{Uni}_{ij}$, $\text{Year}_{ik}$ and $\text{MathEdu}_{im}$ are indicator variables for university, degree year and highest level of prior mathematics education respectively, each with one reference category. The errors $\varepsilon_i$ are assumed to be independent with constant variance $\sigma^2$.
 
 We used backward elimination to obtain a more parsimonious model. Starting with the full model, we used partial F-tests to assess each explanatory variable. At each step, the variable with the largest p-value was considered for removal, provided it was not STARS score since this was the main variable of interest.
 
@@ -675,9 +675,9 @@ summary(lm3)
 confint(lm3)["stars_score", ]
 ```
 
-In this final model, STARS score was negatively associated with attainment ($\beta = -0.089, p=0.0002<0.001$). This implies that, holding the other variables constant, a 10 point increase in a student's STARS score was associated with a 0.89 percentage-point decrease in standardised grade.
+In this final model, STARS score was negatively associated with attainment ($\beta = -0.089, p=0.0002<0.001$). This implies that, holding the other variables constant, a 10 point increase in a student's STARS score was associated with a 0.89 percentage-point decrease in grade.
 
-The model has an adjusted $R^2$ of 0.0406, indicating that only approximately 4.1% of the variation in standardised grades was explained by our included predictors, after accounting for model complexity. This low explanatory power may partly reflect limitations in the available data. For example, information about students previous academic attainment was limited, as prior mathematics grades were recorded inconsistently across different qualification systems, making it difficult to incorporate them reliably into the model. Furthermore, university grades are likely to be influenced by a range of factors beyond those included in our analysis. The SMARVUS dataset recognises the potential relevance of other psychological and individual differences, including general test and trait anxiety, fear of negative evaluation, social interaction and performance anxiety, intolerance of uncertainty, creativity anxiety, self-efficacy, and persistence. These factors may also contribute to differences in academic attainment, but were not accounted for in our final regression model. Consequently, a substantial proportion of the variation in grades may remain unexplained.
+The model has an adjusted $R^2$ of 0.0406, indicating that only approximately 4.1% of the variation in grades was explained by our included predictors, after accounting for model complexity. This low explanatory power may partly reflect limitations in the available data. For example, information about students previous academic attainment was limited, as prior mathematics grades were recorded inconsistently across different qualification systems, making it difficult to incorporate them reliably into the model. Furthermore, university grades are likely to be influenced by a range of factors beyond those included in our analysis. The SMARVUS dataset recognises the potential relevance of other psychological and individual differences, including general test and trait anxiety, fear of negative evaluation, social interaction and performance anxiety, intolerance of uncertainty, creativity anxiety, self-efficacy, and persistence. These factors may also contribute to differences in academic attainment, but were not accounted for in our final regression model. Consequently, a substantial proportion of the variation in grades may remain unexplained.
 
 ```{r residuals, fig.width=7, fig.height=6}
 par(mfrow = c(2,2))
