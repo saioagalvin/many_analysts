@@ -155,7 +155,7 @@ kable(seq_degree_changes)
 
 ### Grade Missingness
 
-Only 20 universities in the SMARVUS data provided grade information for the statistics course participants were taking at the time of the survey, and of these, 8 were UK universities. We chose to only use university-reported grades instead of student-reported grades, for reliability. Further, this prevents any investigation of the inverse relationship (What effect does attainment have on statistics anxiety?) due to student-reported grades being for previous statistics courses as opposed to the one participants were currently enrolled on. To investigate the effect of statistics anxiety on attainment, we removed all missingness from the UK grades data, leading to 795 grade observations.
+Only 20 universities in the SMARVUS data provided grade information for the statistics course participants were taking at the time of the survey, and of these, 8 were UK universities. We chose to only use university-reported grades instead of student-reported grades, for reliability. Further, this prevents any investigation of the inverse relationship (What effect does attainment have on statistics anxiety?) due to student-reported grades being for previous statistics courses as opposed to the one participants were currently enrolled on. To investigate the effect of statistics anxiety on attainment, we removed all missingness from the UK grades data.
 
 ``` {r na_grades_by_degree}
 # convert all percentage grades to numeric
@@ -534,7 +534,7 @@ The correlation and effect size found in our main analysis describe the relation
 
 #### Exploratory Data Analysis
 
-Before fitting a model, we examined the relationship between the chosen covariates and the response variable, as well as any relationships between them. The analysis was restricted to participants identifying as either Female/Woman or Male/Man (due to the small sample size of the "Another gender" category) and any observations with missing values for any of the model variables were excluded, leaving 783 observations.
+Before fitting a model, we examined the relationship between the chosen covariates and the response variable, as well as any relationships between them. The analysis was restricted to participants identifying as either Female/Woman or Male/Man (due to the small sample size of the "Another gender" category) and any observations with missing values for any of the model variables were excluded, leaving 718 observations.
 
 ```{r reg_eda, fig.height=9, fig.width=15}
 
@@ -543,6 +543,8 @@ reg_data <- smarvus_uk_scored %>%
   mutate(gender = factor(gender, levels = c("Female/Woman", "Male/Man"))) %>%
   drop_na(grade_100, stars_score, university, 
           gender, degree_year, math_edu_level)
+
+n_reg <- nrow(reg_data)
 
 covariates <- c("university", "gender", "degree_year", "math_edu_level")
 
@@ -642,6 +644,7 @@ lm2 <- lm(grade_100 ~ stars_score + factor(math_edu_level) + factor(gender) +
 
 drop1(lm2, test = "F")
 ```
+
 We then removed prior maths education level since it had the largest p-value, $0.1>0.05$. We then refitted the model without this term and did another partial F-test to examine the remaining terms.
 
 ```{r}
@@ -649,6 +652,7 @@ lm3 <- lm(grade_100 ~ stars_score  + factor(gender) + factor(degree_year), data 
 
 drop1(lm3, test = "F")
 ```
+
 Since none of the terms have a p-value greater than 0.05, we remove no further terms from this model.
 
 Our final model was therefore
@@ -665,7 +669,7 @@ confint(lm3)["stars_score", ]
 
 In this final model, STARS score was negatively associated with attainment ($\beta = -0.089, p=0.0002<0.001$). This implies that, holding the other variables constant, a 10 point increase in a student's STARS score was associated with a 0.89 percentage-point decrease in standardised grade.
 
-The model has an adjusted $R^2$ of 0.0406, indicating that only approximately 4.1% of the variation in standardised grades was explained by our included predictors, after accounting for model complexity.This low explanatory power may partly reflect limitations in the available data. For example, information about students previous academic attainment was limited, as prior mathematics grades were recorded inconsistently across different qualification systems, making it difficult to incorporate them reliably into the model. Furthermore, university grades are likely to be influenced by a range of factors beyond those included in our analysis. The SMARVUS dataset recognises the potential relevance of other psychological and individual differences, including general test and trait anxiety, fear of negative evaluation, social interaction and performance anxiety, intolerance of uncertainty, creativity anxiety, self-efficacy, and persistence. These factors may also contribute to differences in academic attainment, but were not accounted for in our final regression model. Consequently, a substantial proportion of the variation in grades may remain unexplained.
+The model has an adjusted $R^2$ of 0.0406, indicating that only approximately 4.1% of the variation in standardised grades was explained by our included predictors, after accounting for model complexity. This low explanatory power may partly reflect limitations in the available data. For example, information about students previous academic attainment was limited, as prior mathematics grades were recorded inconsistently across different qualification systems, making it difficult to incorporate them reliably into the model. Furthermore, university grades are likely to be influenced by a range of factors beyond those included in our analysis. The SMARVUS dataset recognises the potential relevance of other psychological and individual differences, including general test and trait anxiety, fear of negative evaluation, social interaction and performance anxiety, intolerance of uncertainty, creativity anxiety, self-efficacy, and persistence. These factors may also contribute to differences in academic attainment, but were not accounted for in our final regression model. Consequently, a substantial proportion of the variation in grades may remain unexplained.
 
 ```{r residuals, fig.width=7, fig.height=6}
 par(mfrow = c(2,2))
@@ -677,7 +681,7 @@ We also examined residual diagnostic plots to assess the assumptions of the line
 This suggests that the negative association between statistics anxiety and attainment observed in the Pearson correlation analysis persists after adjusting for other student characteristics. However, this still cannot establish causation.
 
 
-Ultimately, for our report we have opted to use the Pearson correlation as our final stated result in Section 1, rather than the regression. The regression coefficient for STARS score describes the association only after adjusting for university, gender and degree year, so its value depends on which covariates are included in the model. Furthermore, it is measured in percentage points per STARS point, thus, it is not a standardised effect size and can't be simply converted to Cohen's $d$. In contrast, Pearson correlation is already standardised, converts straightforwardly to $d$, and our scatterplot supports its linearity assumption. The regression also had very low explanatory power suggesting that the included predictors account for only a small proportion of the variation in grades. This may reflect the influence of other factors not captured by the model and limitations in the available data. The residual diagnostics also showed slight heteroscedasticity and tail departures from normality, which added some uncertainty to the regression estimate. However, it is still important to note that the two approaches agree in direction and significance (Pearson $r$ = `r round(grades_cor_result$estimate, 2)`; regression $\beta = -0.089$, $p<0.01$), so the choice affects the precise magnitude of the effect rather than our overall conclusion.
+Ultimately, for our report we have opted to use the Pearson correlation as our final stated result in Section 1, rather than the regression. The regression coefficient for STARS score describes the association only after adjusting for gender and degree year, so its value depends on which covariates are included in the model. Furthermore, it is measured in percentage points per STARS point, thus, it is not a standardised effect size and can't be simply converted to Cohen's $d$. In contrast, Pearson correlation is already standardised, converts straightforwardly to $d$, and our scatterplot supports its linearity assumption. The regression also had very low explanatory power suggesting that the included predictors account for only a small proportion of the variation in grades. This may reflect the influence of other factors not captured by the model and limitations in the available data. The residual diagnostics also showed slight heteroscedasticity and tail departures from normality, which added some uncertainty to the regression estimate. However, it is still important to note that the two approaches agree in direction and significance (Pearson $r$ = `r round(grades_cor_result$estimate, 2)`; regression $\beta = -0.089$, $p<0.001$), so the choice affects the precise magnitude of the effect rather than our overall conclusion.
 
 
 ### Sensitivity Analysis
