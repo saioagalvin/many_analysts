@@ -320,7 +320,15 @@ kable(seq_grade_changes)
 
 ### Standardisation of Grades
 
-While filtering the data to only include Psychology students at UK universities makes our analysis less susceptible to unexplained differences between students that would influence their grade or anxiety level, this does not mean that all students from this dataset can be easily compared. Even though two students may be taking similar courses, difficulty could vary across university and module. One way to make grades more comparable is standardisation within each module, expressing each student's grade relative to the grades of classmates. 
+While filtering the data to only include Psychology students at UK universities makes our analysis less susceptible to unexplained differences between students that would influence their grade or anxiety level, this does not mean that all students from this dataset can be easily compared. Even though two students may be taking similar courses, difficulty could vary across university and module. One way to make grades more comparable is standardisation within each module, expressing each student's grade relative to the grades of classmates. This was done by normalising based on the module mean and module standard deviation to find the standardised grade for student $i$ taking module $j$,
+$$
+\widetilde{\text{Grade}}_{i,j} = \frac{\text{Grade}_{i,j} - \bar{\text{Grade}}_j}{sd(\text{Grade}_j)},
+$$
+where $\bar{\text{Grade}}_j, sd(\text{Grade}_j)$ are the mean grade and standard deviation of the grade in module $j$, respectively. In order to make these standardised grades more interpretable, they are then rescaled back to the 0 - 100% scale using the mean grade and standard deviation over all modules. Then the rescaled standardised grade for student $i$ is
+$$
+\widetilde{\text{Grade}'}_i = \widetilde{\text{Grade}}_i \times sd(\text{Grade}) + \bar{\text{Grade}},
+$$
+where $sd(\text{Grade})$ is the standard deviation of all grade observations, and $\bar{\text{Grade}}$ is the mean grade across our data. For simplicity of notation, this standardised and rescaled grade variable will be written as $\text{Grade}$.
 
 We note that the standardised grades were rescaled to have the same mean and approximately the same standard deviation as the original percentage grades. They are therefore on a comparable scale to the original grades, but reflect a student's grade relative to their module rather than their raw mark.
 
