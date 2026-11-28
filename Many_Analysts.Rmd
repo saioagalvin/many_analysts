@@ -1108,4 +1108,6 @@ We found a weak (however statistically significant) negative relationship betwee
 Although we achieved consistent results, this research is limited due to substantial missing grade data and a limited final sample. Additionally, we cannot say whether this relationship extends to other degrees or universities and further research is needed before we can establish whether the association between statistics anxiety and attainment is consistent across different degree disciplines and countries.
 
 Overall, our results imply that statistics anxiety is associated with slightly lower academic achievement however, the relationship is weak and is observational not causal.
+
+
 # References
