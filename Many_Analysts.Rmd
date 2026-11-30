@@ -155,7 +155,7 @@ kable(seq_degree_changes, align = "lrr")
 
 ### Grade Missingness
 
-Only 20 universities in the SMARVUS data provided grade information for the statistics course participants were taking at the time of the survey, and of these, 8 were UK universities. We chose to only use university-reported grades instead of student-reported grades, for reliability. Further, this prevents any investigation of the inverse relationship (What effect does attainment have on statistics anxiety?) due to student-reported grades being for previous statistics courses as opposed to the one participants were currently enrolled on. To investigate the effect of statistics anxiety on attainment, we removed all missingness from the UK grades data.
+Only 20 universities in the SMARVUS data provided grade information for the statistics course that participants were taking at the time of the survey, and of these, 8 were UK universities. We chose to only use university-reported grades instead of student-reported grades, for reliability. Further, this prevents any investigation of the inverse relationship (What effect does attainment have on statistics anxiety?) due to student-reported grades being for previous statistics courses as opposed to the one participants were currently enrolled on. To investigate the effect of statistics anxiety on attainment, we removed all missingness from the UK grades data.
 
 ``` {r na_grades_by_degree, fig.align="center"}
 # convert all percentage grades to numeric
@@ -584,7 +584,7 @@ stars_grid <- wrap_plots(plots, ncol = 2) +
 stars_grid
 ```
 
-The university level data is noisy, and some universities have many more observations than others (for example University of Sussex), so it is difficult to make inferences from the scatterplot. However, we observed that there is a difference between grades at the same STARS scores, and the general trend of grade vs STARS score differs between universities.
+The university level data is noisy, and some universities have many more observations than others (for example University of Sussex), so it is difficult to make inferences from the scatterplot. However, we observed that there seems to be some difference between grades at the same STARS scores, and the general trend of grade vs STARS score differs between universities.
 
 By inspection of the plots, we can see that the observed association between STARS score and attainment also appeared to differ by gender. The estimated negative association between statistics anxiety and grades appeared stronger for women than for men. This suggests that the relationship between statistics anxiety and attainment may vary by gender. This could potentially be explained by differences in approaches to anxiety and assessment between men and women, but further investigations would be required to explore this.
 
