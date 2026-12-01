@@ -38,7 +38,7 @@ library(knitr)
 
 # Effect Size Summary
 
-d = -0.25, 95% CI [-0.4, -0.1] based on N = 730.
+d = -0.25, 95% CI [-0.4, -0.1] based on N = 728.
 
 
 # Summary of Analysis Approach
@@ -67,7 +67,7 @@ smarvus_uk <- smarvus_raw[smarvus_raw$country %in% c("England",
                                                      "Northern Ireland"), ]
 ```
  
-Six "attention checks" were built in to the survey. We used the first three attention checks to filter out any participants who weren't paying attention to questions about their statistics anxiety levels (9.18%), as this would invalidate their other responses. These attention checks were chosen as they come at the end of each section of data that was used, we did not want to exclude usable data based on checks that came after data that we did not need. People may lose attention towards the end of the survey but this does not make their early responses unreliable. Additionally, we filtered out students who responded "No" to the question "Please indicate whether you feel you have answered the previous questions carefully and truthfully" (0.91%). This was to preserve the reliability of responses.
+We first filtered out participants who did not respond "Yes" to the question "Please indicate whether you feel you have answered the previous questions carefully and truthfully" (9.96% of the initial sample). Since this applies to the whole survey, we used this to preserve the reliability of responses. Six "attention checks" were also built in to the survey at various points. We then used the first three of these to filter out any participants who weren't paying attention to questions about their statistics anxiety levels (6.25%) as this would invalidate their other responses. These attention checks were chosen as they come at the end of each section of data that was used: we did not want to exclude usable data based on checks that came after data that we did not need. People may lose attention towards the end of the survey, but this does not necessarily make their early responses unreliable. 
 
 ```{r attention_checks}
 smarvus_filtered <- smarvus_uk %>%
@@ -113,7 +113,7 @@ seq_check_changes <- seq_check_changes %>%
 
 colnames(seq_check_changes) <- c("Values Removed", "Excluded", "Remaining")
 
-kable(seq_check_changes)
+kable(seq_check_changes, align = "lrr")
 ```
 
 Additionally, we filtered our data to only include Psychology undergraduate students who were studying a statistics module. We specifically chose to filter by Psychology as the degree major, as they made up the vast majority of degree majors at the UK universities surveyed (94.5%), and this would also improve the strength of our comparisons between students, as different course demands and difficulty levels would also likely affect anxiety levels.
@@ -150,14 +150,14 @@ seq_degree_changes <- seq_degree_changes %>%
 
 colnames(seq_degree_changes) <- c("Values Removed", "Excluded", "Remaining")
 
-kable(seq_degree_changes)
+kable(seq_degree_changes, align = "lrr")
 ```
 
 ### Grade Missingness
 
-Only 20 universities in the SMARVUS data provided grade information for the statistics course participants were taking at the time of the survey, and of these, 8 were UK universities. We chose to only use university-reported grades instead of student-reported grades, for reliability. Further, this prevents any investigation of the inverse relationship (What effect does attainment have on statistics anxiety?) due to student-reported grades being for previous statistics courses as opposed to the one participants were currently enrolled on. To investigate the effect of statistics anxiety on attainment, we removed all missingness from the UK grades data.
+Only 20 universities in the SMARVUS data provided grade information for the statistics course that participants were taking at the time of the survey, and of these, 8 were UK universities. We chose to only use university-reported grades instead of student-reported grades, for reliability. Further, this prevents any investigation of the inverse relationship (What effect does attainment have on statistics anxiety?) due to student-reported grades being for previous statistics courses as opposed to the one participants were currently enrolled on. To investigate the effect of statistics anxiety on attainment, we removed all missingness from the UK grades data.
 
-``` {r na_grades_by_degree}
+``` {r na_grades_by_degree, fig.align="center"}
 # convert all percentage grades to numeric
 # uk grade entries are all percentages or numeric, no letters
 smarvus_clean <- smarvus_psych %>%
@@ -210,7 +210,7 @@ grade_na_byuni <- ggplot(
 grade_na_byuni
 ```
 
-The proportion of missing grades also varied largely across degree years. The majority of students surveyed were first and second year (92%) and over half of their grade data was missing. Around 97% of grade data for students in third year was missing, while 100% of grade data for students in fourth year being missing. This could be because the only mandatory statistics courses take place in the 1st and 2nd years of students degrees and so only a few respondents have statistics module grades to report in 3rd and 4th year, though this is speculative. As a result, it must be noted that our analysis may be less applicable to students in later years. 
+The proportion of missing grades also varied largely across degree years. The majority of students surveyed were first and second year (92%) and over half of their grade data was missing. Around 97% of grade data for students in third year was missing, while 100% of grade data for students in fourth year was missing. This could be because the only mandatory statistics courses take place in the 1st and 2nd years of students' degrees and so only a few respondents have statistics module grades to report in 3rd and 4th year, though this is speculative. As a result, it must be noted that our analysis may be less applicable to students in later years. 
 
 ```{r}
 degree_nas_pct <- smarvus_clean %>%
@@ -229,7 +229,7 @@ kable(degree_nas_pct)
 We then investigated the distribution of reported grades to check for reliability and any possible issues with the data. The overall distribution showed that the majority lie around 65% with very few grades below ~30%. However, since this plot is the overall distribution, it may conceal differences between universities, so we also investigated the distribution of grades at each university. These were largely reasonable, apart from at the University of Southampton. The below bar graph shows their distribution of grades. This further motivates standardising the grades so that we account for some courses/universities having different grade distributions.
 
 
-```{r southampton_plot, fig.width=5, fig.height=3}
+```{r southampton_plot, fig.width=5, fig.height=3, fig.align="center"}
 # select reported grades from University of Southampton
 grades_southampton <- smarvus_clean[
   !is.na(smarvus_clean$grade_numeric) &
@@ -268,7 +268,7 @@ As we can see, almost all grades at Southampton were reported as 65%. Of the 72 
 
 Additionally, we also chose to exclude those with a reported grade of 0, as we believed this was likely to represent non-submission rather than a genuine attempt at an assignment, and therefore this does not give a good indication of attainment. However, in our sensitivity analysis in a later section, we assess the impact of this decision, as it is possible that non-submission could be a result of extreme anxiety, and thus we could be losing information.
 
-```{r grades_clean, fig.width=5, fig.height=3}
+```{r grades_clean, fig.width=5, fig.height=3, fig.align="center"}
 # removing all observations that are missing grade data (assuming missing 
 #at random),
 # also remove zero grades, and University of Southampton
@@ -315,20 +315,20 @@ seq_grade_changes <- seq_grade_changes %>%
 
 colnames(seq_grade_changes) <- c("Values Removed", "Excluded", "Remaining")
 
-kable(seq_grade_changes)
+kable(seq_grade_changes, align = "lrr")
 ```
 
 ### Standardisation of Grades
 
 While filtering the data to only include Psychology students at UK universities makes our analysis less susceptible to unexplained differences between students that would influence their grade or anxiety level, this does not mean that all students from this dataset can be easily compared. Even though two students may be taking similar courses, difficulty could vary across university and module. One way to make grades more comparable is standardisation within each module, expressing each student's grade relative to the grades of classmates. This was done by normalising based on the module mean and module standard deviation to find the standardised grade for student $i$ taking module $j$,
 $$
-\widetilde{\text{Grade}}_{i,j} = \frac{\text{Grade}_{i,j} - \bar{\text{Grade}}_j}{sd(\text{Grade}_j)},
+\widetilde{\text{Grade}}_{i,j} = \frac{\text{Grade}_{i,j} - \overline{\text{Grade}}_j}{sd(\text{Grade}_j)},
 $$
-where $\bar{\text{Grade}}_j, sd(\text{Grade}_j)$ are the mean grade and standard deviation of the grade in module $j$, respectively. In order to make these standardised grades more interpretable, they are then rescaled back to the $0-100\%$ scale using the mean grade and standard deviation over all modules. Then the rescaled standardised grade for student $i$ is
+where $\overline{\text{Grade}}_j, sd(\text{Grade}_j)$ are the mean grade and standard deviation of the grade in module $j$, respectively. In order to make these standardised grades more interpretable, they are then rescaled back to the original % scale using the mean grade and standard deviation over all modules. Then the rescaled standardised grade for student $i$ in module $j$ is
 $$
-\widetilde{\text{Grade}'}_i = \widetilde{\text{Grade}}_i \times sd(\text{Grade}) + \bar{\text{Grade}},
+\widetilde{\text{Grade}'}_{i,j} = \widetilde{\text{Grade}}_{i,j} \times sd(\text{Grade}) + \overline{\text{Grade}},
 $$
-where $sd(\text{Grade})$ is the standard deviation of all grade observations, and $\bar{\text{Grade}}$ is the mean grade across our data. For simplicity of notation, this standardised and rescaled grade variable will be written as $\text{Grade}$.
+where $sd(\text{Grade})$ is the standard deviation of all grade observations, and $\overline{\text{Grade}}$ is the mean grade across our data. For simplicity of notation, this standardised and rescaled grade variable will be written as $\text{Grade}$.
 
 We note that the standardised grades were rescaled to have the same mean and approximately the same standard deviation as the original percentage grades. They are therefore on a comparable scale to the original grades, but reflect a student's grade relative to their module rather than their raw mark.
 
@@ -353,7 +353,7 @@ mean_grade <- mean(smarvus_100_scale$grade_100)
 
 Below we see the distribution of the standardised grades from our final cleaned dataset, which has `r N` data points. We can see that the majority lie around 65%. Specifically, the standardised grades have a mean of `r round(mean_grade, 2)`, matching the mean of the original grades (by design). Henceforth, when we say "grade" we are referring to "standardised grade" for readability, unless stated otherwise.
 
-```{r grades_hist}
+```{r grades_hist, fig.width=5, fig.height=3, fig.align="center"}
 
 grades_hist <- ggplot(smarvus_100_scale, aes(x = grade_100)) +
   geom_histogram(
@@ -381,7 +381,7 @@ To measure statistics anxiety, the STARS (Statistics Anxiety Rating Scale) tool 
 
 The distribution of STARS scores is shown below.
 
-```{r stars_hist, fig.width=5, fig.height=3}
+```{r stars_hist, fig.width=5, fig.height=3, fig.align="center"}
 # find stars score for each observation
 stars_totals <- smarvus_100_scale %>%
   subset(select = -c(Q7.1_24)) %>%
@@ -394,9 +394,10 @@ stars_totals <- smarvus_100_scale %>%
     stars_score = sum(STARS)
   )
 
-# left_join with grade data
+# left_join with grade data, dropping those with incomplete STARS responses
 smarvus_uk_scored <- smarvus_100_scale %>%
-  left_join(stars_totals, by = "unique_id")
+  left_join(stars_totals, by = "unique_id") %>%
+  filter(!is.na(stars_score))
 
 stars_hist <- ggplot(smarvus_uk_scored, aes(x = stars_score)) +
   geom_histogram(
@@ -417,20 +418,20 @@ stars_hist <- ggplot(smarvus_uk_scored, aes(x = stars_score)) +
 stars_hist
 ```
 
-The mean STARS score was `r round(mean(smarvus_uk_scored$stars_score, na.rm = TRUE), 2)`, and the median was `r median(smarvus_uk_scored$stars_score, na.rm = TRUE)`, with a standard deviation of `r round(sd(smarvus_uk_scored$stars_score, na.rm = TRUE), 2)`. Observed scores ranged from 28 to 115. A check was carried out to ensure that partial answers to the STARS section (i.e. anyone who had answered some of the STARS questions but not all) were not included so as not to skew the sum, but no partial answers were found, so all responses were included.
+A check was carried out to ensure that partial answers to the STARS section (i.e. anyone who had answered some of the STARS questions but not all) were not included, so as not to skew the sum. Two participants with partial answers were excluded, leaving 728 responses. The mean STARS score in this sample was `r round(mean(smarvus_uk_scored$stars_score, na.rm = TRUE), 2)`, and the median was `r median(smarvus_uk_scored$stars_score, na.rm = TRUE)`, with a standard deviation of `r round(sd(smarvus_uk_scored$stars_score, na.rm = TRUE), 2)`. Observed scores ranged from 28 to 113. 
 
 ## Relationship Between Statistics Anxiety and Attainment
 
 To investigate the relationship between statistics anxiety and attainment, we looked at the association between participants' total STARS score and their statistics module grades.
 
 Below is a scatterplot of total STARS score against statistics module grades. We can see the fitted regression line and 95% confidence interval showing the estimated statistics module grade at each STARS score. 
-```{r, fig.width=5, fig.height=3}
+```{r, fig.width=5, fig.height=3.5, fig.align="center"}
 stars_attainment <- ggplot(smarvus_uk_scored, 
                            aes(x = stars_score, y = grade_100)) +
   geom_point(alpha = 0.6, color = "steelblue") +
   geom_smooth(method = "lm", color = "firebrick", se = TRUE) +
   labs(
-    title = "Relationship Between Statistics Anxiety and Module Grades",
+    title = "Statistics Anxiety vs. Module Grades",
     subtitle = "SMARVUS, UK Universities Psychology subset",
     x = "Total STARS Score (23 - 115)",
     y = "Statistics Module Grade"
@@ -440,7 +441,7 @@ stars_attainment <- ggplot(smarvus_uk_scored,
 stars_attainment
 ```
 
-This plot suggests there is a weakly negative relationship between statistics anxiety and  statistics module grades. The predicted grade at a STARS score of 28 is around  `r round(predict(lm(grade_100 ~ stars_score, data = smarvus_uk_scored), data.frame(stars_score = 28)))` on the standardised grade scale, while for a STARS score of 115 it is around `r round(predict(lm(grade_100 ~ stars_score, data = smarvus_uk_scored), data.frame(stars_score = 115)))`. 
+This plot suggests there is a weakly negative relationship between statistics anxiety and statistics module grades. The predicted grade at a STARS score of 28 is around  `r round(predict(lm(grade_100 ~ stars_score, data = smarvus_uk_scored), data.frame(stars_score = 28)))` on the standardised grade scale, while for a STARS score of 113 it is around `r round(predict(lm(grade_100 ~ stars_score, data = smarvus_uk_scored), data.frame(stars_score = 113)))`. 
 
 ```{r}
 grades_cor_result <- cor.test(smarvus_uk_scored$stars_score, 
@@ -449,12 +450,13 @@ grades_cor_result <- cor.test(smarvus_uk_scored$stars_score,
 grades_d <- effectsize::r_to_d(grades_cor_result$estimate)
 ```
 
-Using Pearson's correlation coefficient to measure the strength of the relationship, we found that the correlation was `r round(grades_cor_result$estimate, 2)`, with $p<0.001$ , and a 95% confidence interval of [`r round(grades_cor_result$conf.int[1], 2)`, `r round(grades_cor_result$conf.int[2], 2)`]. Taken together, these results indicate a weak but statistically significant negative relationship between statistics anxiety and attainment. We additionally converted the correlation coefficient into our Cohen's d effect size value, and found an effect size of `r round(grades_d, 2)` given `r N` datapoints. This had a 95% confidence interval [`r round(effectsize::r_to_d(grades_cor_result$conf.int[1]), 2)`, `r round(effectsize::r_to_d(grades_cor_result$conf.int[2]), 2)`]. As our variables are continuous, calculating Cohen's d directly from group means was not appropriate. We considered splitting participants manually into two groups ("high" and "low" anxiety), but decided against this as the splitting would be arbitrary and would result in loss of information.
+Using Pearson's correlation coefficient to measure the strength of the relationship, we found that the correlation was `r round(grades_cor_result$estimate, 2)`, with $p<0.001$, and a 95% confidence interval of [`r round(grades_cor_result$conf.int[1], 2)`, `r round(grades_cor_result$conf.int[2], 2)`]. Taken together, these results indicate a weak but statistically significant negative relationship between statistics anxiety and attainment. We additionally converted the correlation coefficient into our Cohen's d effect size value, and found an effect size of `r round(grades_d, 2)` given 728 datapoints. This had a 95% confidence interval [`r round(effectsize::r_to_d(grades_cor_result$conf.int[1]), 2)`, `r round(effectsize::r_to_d(grades_cor_result$conf.int[2]), 2)`]. As our variables are continuous, calculating Cohen's d directly from group means was not appropriate. We considered splitting participants manually into two groups ("high" and "low" anxiety), but decided against this as the splitting would be arbitrary and would result in loss of information.
 
 It is important to note that although we observed a negative relationship, we cannot conclude that this relationship is causal. The negative relationship may reflect the impact of anxiety on students' performance, but it is also possible that the reverse is true, and that lower attainment contributes to higher anxiety. Furthermore, other factors such as mathematical ability, general academic anxiety and more may also influence one or both variables.
 
-The scatterplot shows no obvious outliers or curvature, so the relationship between STARS score and grade appears to be approximately linear. Both histograms are also roughly symmetric and unimodal, so neither variable is strongly skewed.  We therefore considered using Pearson's correlation to be more appropriate than Spearman's correlation. Furthermore, the conversion from a correlation r to Cohen's $d$, $d = \frac{2r}{\sqrt{1-r^2}}$, is based on Pearson's $r$, so using Spearman's correlation would only give a rough approximation. 
+The scatterplot shows no obvious influential outliers or curvature, so the relationship between STARS score and grade appears to be approximately linear. Both histograms are also roughly symmetric and unimodal, so neither variable is strongly skewed. These observations support the use of Pearson's correlation, which measures the strength and direction of a linear association between two continuous variables. This is preferable to Spearman's correlation for our analysis, as our interest is specifically in quantifying the linear relationship between statistics anxiety and attainment. Furthermore, the conversion from a correlation $r$ to Cohen's $d$, $d = \frac{2r}{\sqrt{1-r^2}}$, is based on Pearson's $r$, so using Spearman's correlation would not be appropriate. 
 
+Pearson's confidence interval and p-value assume independent observations. This is only approximately true here because students are clustered within universities and modules. Standardising grades within modules removes differences in average grade and spread between modules, but not similarity in anxiety scores within a module. The confidence interval may therefore be slightly too narrow, thus we interpret it with some caution.
 
 ## Relationships Between Other Variables
 After concluding our main analysis, we then performed additional exploratory analyses in order to assess the reliability of our results and check to see if other factors may influence the effect size. More specifically, we looked at multiple measures of both statistics and maths anxiety to allow us to check whether question phrasing was influencing the results, and how closely related the two types of anxiety are. Additionally, we fitted a regression model to confirm that our negative relationship between anxiety and attainment remained when accounting for other variables such as university, gender, degree year, and previous mathematics education. These analyses were conducted so that we could assess the reliability of our result; however, these are exploratory and do not establish causation. 
@@ -467,7 +469,7 @@ The dataset had questions used to measure statistics anxiety (stars_score) and q
 
 We can see in the heatmap below that the correlations between the original and adapted measures for both statistics and maths were very high (0.86 for statistics and 0.83 for maths), suggesting the phrasing of the questions is unlikely to be biasing the results. However, there was also a strong correlation between statistics and maths anxiety (0.77 when using the original measures and 0.79 when using the adapted measures). This suggests that the two types of anxiety are closely related, which means it is hard to determine whether any relationship with attainment is specific to statistics anxiety or whether it also reflects a more general relationship with maths anxiety.
 
-```{r, fig.width=5, fig.height=3}
+```{r, fig.width=5, fig.height=3, fig.align="center"}
 
 # STARS Score is as calculated previously
 
@@ -552,8 +554,6 @@ reg_data <- smarvus_uk_scored %>%
   drop_na(grade_100, stars_score, university, 
           gender, degree_year, math_edu_level)
 
-n_reg <- nrow(reg_data)
-
 covariates <- c("university", "gender", "degree_year", "math_edu_level")
 
 make_plot <- function(var) {
@@ -584,17 +584,17 @@ stars_grid <- wrap_plots(plots, ncol = 2) +
 stars_grid
 ```
 
-The university level data is noisy, and some universities have many more observations than others (for example University of Sussex), so it is difficult to make inferences from the scatterplot. However, we observed that there is a difference between grades at the same STARS scores, and the general trend of grade vs STARS score differs between universities.
+The university level data is noisy, and some universities have many more observations than others (for example University of Sussex), so it is difficult to make inferences from the scatterplot. However, we observed that there seems to be some difference between grades at the same STARS scores, and the general trend of grade vs STARS score differs between universities.
 
 By inspection of the plots, we can see that the observed association between STARS score and attainment also appeared to differ by gender. The estimated negative association between statistics anxiety and grades appeared stronger for women than for men. This suggests that the relationship between statistics anxiety and attainment may vary by gender. This could potentially be explained by differences in approaches to anxiety and assessment between men and women, but further investigations would be required to explore this.
 
-Furthermore, the relationship between STARS score and attainment also appeared to vary by year of study. In particular, the estimated negative association appeared stronger among second-year students than first-year students. However, as the sample contained fewer third- and fourth-year students than first- and second-year students, these findings should be interpreted with caution. One possible explanation is that the increase in difficulty of material in second year may influence the relationship between statistics anxiety and attainment, although further research would be required to investigate this.
+Furthermore, the relationship between STARS score and attainment also appeared to vary by year of study. In particular, the estimated negative association appeared stronger among second-year students than first-year students. However, as the sample contained fewer third-year students than first- and second-year students, these findings should be interpreted with caution. One possible explanation is that the increase in difficulty of material in second year may influence the relationship between statistics anxiety and attainment, although further research would be required to investigate this. 
 
-Finally, the association between STARS score and attainment varied according to the highest level of mathematics education completed prior to university. Students who had studied A-Level Maths had higher predicted grades than those whose highest qualification was GCSE Mathematics across the observed range of STARS scores. This may suggest that prior mathematical education is associated with both higher attainment and differences in the relationship between statistics anxiety and grades.
+Finally, the association between STARS score and attainment appeared to vary according to the highest level of mathematics education completed prior to university. Students who had studied A-Level Maths had higher predicted grades than those whose highest qualification was GCSE Mathematics across the observed range of STARS scores. This may suggest that prior mathematical education is associated with both higher attainment and differences in the relationship between statistics anxiety and grades. These observed differences were not formally tested, so we do not draw conclusions about interactions between STARS score and these variables.
 
-Therefore we have evidence to include these covariates in our initial multiple regression model. It is also important to check for association between covariates, since strongly associated predictors can inflate the standard errors of coefficient estimates and make them difficult to interpret. To do this, we use Cramér's V, which is a measure of correlation used for categorical variables [@mchugh_2018]. Specifically, it measures the strength of the association between two categorical variables. It has a possible range of 0 to 1, with 0 indicating no association and 1 indicating a perfect association, though unlike Pearson's correlation coefficient, there is no indication of the direction of the relationship with Cramér's V. The following heatmap uses Cramér's V to show the strength of the association between the categorical predictors. 
+Therefore we have evidence to include these covariates as main effects in our initial multiple regression model. It is also important to check for association between covariates, since strongly associated predictors can inflate the standard errors of coefficient estimates and make them difficult to interpret. To do this, we use Cramér's V, which is a measure of correlation used for categorical variables [@mchugh_2018]. Specifically, it measures the strength of the association between two categorical variables. It has a possible range of 0 to 1, with 0 indicating no association and 1 indicating a perfect association, though unlike Pearson's correlation coefficient, there is no indication of the direction of the relationship with Cramér's V. The following heatmap uses Cramér's V to show the strength of the association between the categorical predictors. 
 
-```{r reg_cramers_v, fig.width=5, fig.height=3}
+```{r reg_cramers_v, fig.width=5, fig.height=3, fig.align="center"}
 
 cat_vars <- c("gender", "degree_year", "math_edu_level", "university")
 
@@ -631,7 +631,7 @@ $$
 
 where $\text{Grade}_i$ is the statistics module grade of student $i$, $\text{STARS}_i$ is their total STARS score, and $\text{Male}_i$ is an indicator equal to 1 if the student is male and 0 if female. $\text{Uni}_{ij}$, $\text{Year}_{ik}$ and $\text{MathEdu}_{im}$ are indicator variables for university, degree year and highest level of prior mathematics education respectively, each with one reference category. The errors $\varepsilon_i$ are assumed to be independent with constant variance $\sigma^2$.
 
-We used backward elimination to obtain a more parsimonious model. Starting with the full model, we used partial F-tests to assess each explanatory variable. At each step, the variable with the largest p-value was considered for removal, provided it was not STARS score since this was the main variable of interest.
+We used backward elimination to obtain a more parsimonious model. Starting with the full model, we used partial F-tests to assess each explanatory variable. At each step, the variable with the largest p-value was considered for removal, provided it was not STARS score since this was the main variable of interest. We recognise that data-driven variable selection may produce an unstable final model and may lead to overly optimistic p-values, hence the resulting regression is treated solely as exploratory rather than as definitive evidence of an adjusted effect.
 
 ```{r}
 
@@ -644,7 +644,7 @@ lm_full <- lm(grade_100 ~ stars_score + factor(university)
 drop1(lm_full, test = "F")
 ```
 
-Based on the partial F-test, we first removed university since it had the largest p-value, $0.55>0.05$. We then refitted the model without this term and did another partial F-test to examine the remaining terms.
+Based on the partial F-test, we first removed university since it had the largest p-value, $p=0.55>0.05$. We then refitted the model without this term and did another partial F-test to examine the remaining terms.
 
 ```{r}
 lm2 <- lm(grade_100 ~ stars_score + factor(math_edu_level) + factor(gender) + 
@@ -653,10 +653,11 @@ lm2 <- lm(grade_100 ~ stars_score + factor(math_edu_level) + factor(gender) +
 drop1(lm2, test = "F")
 ```
 
-We then removed prior maths education level since it had the largest p-value, $0.1>0.05$. We then refitted the model without this term and did another partial F-test to examine the remaining terms.
+We then removed prior maths education level since it had the largest p-value, $p=0.1>0.05$. Although the exploratory plots suggested that prior maths education was related to grades, this was not statistically significant once gender, degree year and STARS score were accounted for, possibly because grades were standardised within module and some education categories had few students, so we dropped it for parsimony. We then refitted the model without this term and did another partial F-test to examine the remaining terms.
 
 ```{r}
-lm3 <- lm(grade_100 ~ stars_score  + factor(gender) + factor(degree_year), data = reg_data)
+lm3 <- lm(grade_100 ~ stars_score  + factor(gender) 
+          + factor(degree_year), data = reg_data)
 
 drop1(lm3, test = "F")
 ```
@@ -675,11 +676,11 @@ summary(lm3)
 confint(lm3)["stars_score", ]
 ```
 
-In this final model, STARS score was negatively associated with attainment ($\beta = -0.089, p=0.0002<0.001$). This implies that, holding the other variables constant, a 10 point increase in a student's STARS score was associated with a 0.89 percentage-point decrease in grade.
+In this final model, STARS score was negatively associated with attainment ($\beta = -0.089$, 95% CI [$-0.136, -0.043$], $p<0.001$). This implies that, holding the other variables constant, a 10 point increase in a student's STARS score was associated with a 0.89 percentage-point decrease in grade.
 
-The model has an adjusted $R^2$ of 0.0406, indicating that only approximately 4.1% of the variation in grades was explained by our included predictors, after accounting for model complexity. This low explanatory power may partly reflect limitations in the available data. For example, information about students' previous academic attainment was limited, as prior mathematics grades were recorded inconsistently across different qualification systems, making it difficult to incorporate them reliably into the model. Furthermore, university grades are likely to be influenced by a range of factors beyond those included in our analysis. The SMARVUS dataset recognises the potential relevance of other psychological and individual differences, including general test and trait anxiety, fear of negative evaluation, social interaction and performance anxiety, intolerance of uncertainty, creativity anxiety, self-efficacy, and persistence. These factors may also contribute to differences in academic attainment, but were not accounted for in our final regression model. Consequently, a substantial proportion of the variation in grades may remain unexplained.
+The model has an adjusted $R^2$ of 0.0406, indicating that only approximately 4.1% of the variation in grades was explained by our included predictors, after accounting for model complexity. This low explanatory power may partly reflect limitations in the available data. For example, information about students' previous academic attainment was limited, as prior mathematics grades were recorded inconsistently across different qualification systems, making it difficult to incorporate them reliably into the model. Furthermore, university grades are likely to be influenced by a range of factors beyond those included in our analysis. The SMARVUS dataset recognises the potential relevance of other psychological and individual differences, including general test and trait anxiety, fear of negative evaluation, social interaction and performance anxiety, intolerance of uncertainty, creativity anxiety, self-efficacy, and persistence [@SMARVUS_paper]. These factors may also contribute to differences in academic attainment, but were not accounted for in our final regression model. Consequently, a substantial proportion of the variation in grades may remain unexplained.
 
-```{r residuals, fig.width=7, fig.height=6}
+```{r residuals, fig.width=7, fig.height=6, fig.align="center"}
 par(mfrow = c(2,2))
 plot(lm3)
 ```
@@ -689,7 +690,7 @@ We also examined residual diagnostic plots to assess the assumptions of the line
 This suggests that the negative association between statistics anxiety and attainment observed in the Pearson correlation analysis persists after adjusting for other student characteristics. However, this still cannot establish causation.
 
 
-Ultimately, for our report we have opted to use the Pearson correlation as our final stated result in Section 1, rather than the regression. The regression coefficient for STARS score describes the association only after adjusting for gender and degree year, so its value depends on which covariates are included in the model. Furthermore, it is measured in percentage points per STARS point, thus, it is not a standardised effect size and can't be simply converted to Cohen's $d$. In contrast, Pearson correlation is already standardised, converts straightforwardly to $d$, and our scatterplot supports its linearity assumption. The regression also had very low explanatory power, suggesting that the included predictors account for only a small proportion of the variation in grades. This may reflect the influence of other factors not captured by the model and limitations in the available data. The residual diagnostics also showed slight heteroscedasticity and tail departures from normality, which added some uncertainty to the regression estimate. However, it is still important to note that the two approaches agree in direction and significance (Pearson $r$ = `r round(grades_cor_result$estimate, 2)`; regression $\beta = -0.089$, $p<0.001$), so the choice affects the precise magnitude of the effect rather than our overall conclusion.
+Ultimately, for our report we have opted to use the Pearson correlation as our final stated result in Section 1, rather than the regression. The regression coefficient for STARS score describes the association only after adjusting for gender and degree year, so its value depends on which covariates are included in the model. Furthermore, it is measured in percentage points per STARS point, thus, it is not a standardised effect size and can't be simply converted to Cohen's $d$. In contrast, Pearson correlation provides a standardised measure of the association between the two continuous variables. We report our corresponding $d$ using the conversion specified earlier, while recognising that the result is not a conventional difference in means between two groups. The regression also had very low explanatory power, suggesting that the included predictors account for only a small proportion of the variation in grades. This may reflect the influence of other factors not captured by the model and limitations in the available data. The residual diagnostics also showed slight heteroscedasticity and tail departures from normality, which added some uncertainty to the regression estimate. However, it is still important to note that the two approaches agree in direction and significance (Pearson $r$ = `r round(grades_cor_result$estimate, 2)`; regression $\beta = -0.089$, $p<0.001$), so the choice affects the precise magnitude of the effect rather than our overall conclusion.
 
 
 ### Sensitivity Analysis
@@ -697,8 +698,8 @@ To determine to what extent our data preparation affected our results, we carrie
 
 The decisions we investigated were:
 
-1. Not removing those who failed one of our selected attention checks.
-2. Removing any participant who failed any of the 6 attention checks or the attention amnesty included in the full survey.
+1. Not removing those who failed any of our selected attention checks or the attention amnesty.
+2. Removing any participant who failed *any* of the 6 attention checks or the attention amnesty included in the full survey.
 3. Including those enrolled on degrees other than psychology.
 4. Not removing those with zero as their statistics module grade.
 5. Not removing participants from the University of Southampton.
@@ -1079,13 +1080,13 @@ forest_data <- forest_data %>%
                     d, CI_low, CI_high))
 
 forest_data <- forest_data %>%
-  mutate(Variable = factor(Variable, levels = c("no_attention", 
-        "full_attention_check", "not_just_psych", "with_zeros",
-        "with_southampton", "no_standardisation", "main_analysis")))
+  mutate(Variable = factor(Variable, levels = c("no_standardisation",
+        "with_southampton", "with_zeros", "not_just_psych",
+        "full_attention_check", "no_attention", "main_analysis")))
 ```
 
 
-```{r sensitivity analysis, fig.width=7, fig.height=5}
+```{r sensitivity analysis, fig.width=7, fig.height=5, fig.align="center"}
 ggplot(forest_data,
        aes(y = Variable, x = d, xmin = CI_low, xmax = CI_high)) +
   geom_point(size = 3) +
@@ -1103,11 +1104,11 @@ As we can see from the figure, all effect sizes remained largely consistent with
 
 # Conclusion
 
-We found a weak (however statistically significant) negative relationship between statistics anxiety in UK Psychology undergraduates. We found a Pearson's correlation of $r=-0.12$ with a Cohen's d effect size $d=-0.25$, the $95\%$ CI is $[-0.40,-0.10]$. This suggests that students who self-report higher statistics anxiety levels tend to have slightly lower attainment. This negative association persisted in our exploratory multiple linear regression model after adjusting for gender and degree year. However, only a small proportion of variance in grade was explained by this model suggesting that other factors also contribute substantially. Additionally, we found a strong link between statistics and mathematics anxiety which suggests that our observed relationship may reflect a broader one between maths anxiety and attainment. Sensitivity analysis confirmed that our estimated effect size remained consistent across different data preparation steps, supporting the robustness of our conclusion.
+We found a weak but statistically significant negative relationship between statistics anxiety and attainment in UK Psychology undergraduates. We found a Pearson's correlation of $r=-0.12$ with a Cohen's d effect size $d=-0.25$, the $95\%$ CI is $[-0.40,-0.10]$, for $N=728$. This suggests that students who self-report higher statistics anxiety levels tend to have slightly lower attainment. This negative association persisted in our exploratory multiple linear regression model after adjusting for gender and degree year. However, only a small proportion of variance in grade was explained by this model suggesting that other factors also contribute substantially. Additionally, we found a strong correlation between statistics and mathematics anxiety, so it is difficult to separate the effect of statistics anxiety from that of maths anxiety more generally. We did not examine the relationship between maths anxiety and attainment directly, so we cannot say whether the association we observed is specific to statistics anxiety. Sensitivity analysis confirmed that our estimated effect size remained consistent across different data preparation steps, supporting the robustness of our conclusion.
 
-Although we achieved consistent results, this research is limited due to substantial missing grade data and a limited final sample. Additionally, we cannot say whether this relationship extends to other degrees or universities and further research is needed before we can establish whether the association between statistics anxiety and attainment is consistent across different degree disciplines and countries.
+Although we achieved consistent results, this research is limited due to substantial missing grade data and a limited final sample. The data come from a single discipline (Psychology) and a handful of UK universities, so we cannot say whether the relationship extends to other degrees, universities or countries, and further research is needed to establish this.
 
-Overall, our results imply that statistics anxiety is associated with slightly lower academic achievement however, the relationship is weak and is observational not causal.
+Overall, our results imply that statistics anxiety is associated with slightly lower academic achievement; however, the relationship is weak and is observational, not causal.
 
 
 # References
